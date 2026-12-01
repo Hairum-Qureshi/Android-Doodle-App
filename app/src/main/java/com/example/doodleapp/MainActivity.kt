@@ -1,5 +1,10 @@
 package com.example.doodleapp
+import android.R.attr.bitmap
+import android.content.ContentValues
+import android.content.Context
+import android.graphics.Bitmap
 import android.os.Bundle
+import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -33,7 +39,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.doodleapp.ui.theme.DoodleAppTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.applyCanvas
+import androidx.core.graphics.createBitmap
+import java.io.OutputStream
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,5 +95,43 @@ fun BrushSizeSelector(currentSize: Float, onSizeSelected: (Float) -> Unit, isEra
             fontSize = 20.sp,
             modifier = Modifier.padding(16.dp)
         )
+    }
+}
+
+data class Line(val start: Offset, val end: Offset, val color: Color, val strokeWidth: Float = 5f)
+
+suspend fun saveDrawingToGallery(context: Context, lines: List<Line>) {
+    val bitmap = createBitmap(1080, 1920);
+    bitmap.applyCanvas {
+        drawColor(android.graphics.Color.WHITE);
+        lines.forEach { line ->
+            val paint = android.graphics.Paint().apply {
+                color = line.color.toArgb();
+                strokeWidth = line.strokeWidth;
+                style =  android.graphics.Paint.Style.STROKE;
+                strokeCap = android.graphics.Paint.Cap.ROUND;
+                strokeJoin = android.graphics.Paint.Join.ROUND;
+            }
+            drawLine(line.start.x, line.start.y, line.end.x, line.end.y, paint);
+        }
+    }
+    val contentValues = ContentValues().apply{
+        put(MediaStore.MediaColumns.DISPLAY_NAME, "drawing_${System.currentTimeMillis()}.png");
+        put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+        put(MediaStore.MediaColumns.RELATIVE_PATH, "/Pictures/DoodleApp")
+    }
+    val resolver = context.contentResolver;
+    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues);
+
+    if(uri != null) {
+        val outputStream: OutputStream? = resolver.openOutputStream(uri);
+        outputStream.use{
+             if(it != null) {
+                  bitmap.compress(Bitmap.CompressFormat.PNG, 100, it);
+             }
+        }
+        Toast.makeText(context, "Drawing Saved to Gallery!", Toast.LENGTH_SHORT).show();
+    } else {
+         Toast.makeText(context, "Failed to Save Drawing", Toast.LENGTH_SHORT).show();
     }
 }
