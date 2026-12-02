@@ -139,7 +139,7 @@ fun DoodleApp() {
                         }
                     }
             }
-        Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(5.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             ColorPicker {  selectedColor ->
                 currentColor = selectedColor
                 isEraser = false }
@@ -253,7 +253,7 @@ fun BrushSizeSelector(currentSize: Float, onSizeSelected: (Float) -> Unit, isEra
             ){
                 Text(
                     text = "Brush Size",
-                    fontSize = 25.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Column(
