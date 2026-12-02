@@ -45,7 +45,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
@@ -60,6 +59,13 @@ import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import kotlinx.coroutines.launch
 import java.io.OutputStream
+import com.example.doodleapp.icons.undo
+import com.example.doodleapp.icons.delete
+import com.example.doodleapp.icons.download
+import androidx.compose.material3.Icon
+import com.example.doodleapp.icons.brush
+import com.example.doodleapp.icons.VscodeCodiconsEraser
+import androidx.compose.ui.Alignment
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,29 +90,63 @@ fun DoodleApp() {
     val lines = remember { mutableStateListOf<Line>() }
     var brushSize by remember { mutableFloatStateOf(5f) }
     var isEraser by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxWidth()) {
             BrushSizeSelector(brushSize, onSizeSelected = { selectedSize -> brushSize = selectedSize }, isEraser = isEraser, keepMode = { keepEraserMode ->
                 isEraser = keepEraserMode
             })
-            Button(onClick = { isEraser = true }) {
-                Text("Eraser")
-            }
-            Button(onClick = { lines.clear() }) {
-                Text("Clear All")
-            }
-            Button(onClick = {
-                coroutineScope.launch{
-                    saveDrawingToGallery(context, lines);
+            Row(modifier = Modifier
+                .padding(16.dp),
+                /* horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically */){
+                Button(onClick = { isEraser = false }) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(
+                            imageVector = brush,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    Text("Brush")
+                    }
                 }
-            }){
-                Text("Save Drawing")
+                Button(onClick = { isEraser = true }) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(
+                            imageVector = VscodeCodiconsEraser,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    Text("Eraser")
+                    }
+                }
+
+                    Button(onClick = {
+                        // Undo logic
+                    }) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Icon(
+                                imageVector = undo,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Text(
+                                text = "Undo",
+                                modifier = Modifier.padding(start = 8.dp)
+                            )
+                        }
+                    }
             }
         Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             ColorPicker {  selectedColor ->
                 currentColor = selectedColor
                 isEraser = false }
         }
-        Canvas(modifier = Modifier.fillMaxSize().background(Color.White).pointerInput(true) {
+        Canvas(Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .background(Color.White).pointerInput(true) {
             detectDragGestures { change, dragAmount ->
                 change.consume()
                 val line = Line(
@@ -126,6 +166,47 @@ fun DoodleApp() {
                     strokeWidth = line.strokeWidth,
                     cap = StrokeCap.Round
                 )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(
+                modifier = Modifier.weight(1f),
+                onClick = { lines.clear() }
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(
+                        imageVector = delete,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                Text("Clear All")
+                }
+            }
+
+            Button(
+                modifier = Modifier.weight(1f),
+                onClick = {
+                    coroutineScope.launch {
+                        saveDrawingToGallery(context, lines)
+                    }
+                }
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(
+                        imageVector = download,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text("Save Drawing")
+                }
             }
         }
         }
