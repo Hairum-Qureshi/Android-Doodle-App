@@ -9,8 +9,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-// GOOGLE ICON SOURCE CODE URL: https://fonts.gstatic.com/render/v1/Material+Symbols+Outlined/24dp/undo.kt?var=opsz,wght,FILL,GRAD@24,400,0,0
-
 @Suppress("CheckReturnValue")
 public val undo: ImageVector
     get() {
