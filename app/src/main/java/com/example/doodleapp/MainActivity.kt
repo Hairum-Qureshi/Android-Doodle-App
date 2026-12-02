@@ -79,9 +79,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-// TODO - prevent users from drawing into their container and only within the canvas
-
 @Composable
 fun DoodleApp() {
     val context = LocalContext.current.applicationContext
