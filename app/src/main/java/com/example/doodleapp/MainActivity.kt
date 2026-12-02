@@ -16,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -29,9 +30,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
@@ -70,6 +74,7 @@ class MainActivity : ComponentActivity() {
 // TODO - reorganize buttons so they look neater and prevent users from drawing into their container and only within the canvas
 // TODO - add a paint bucket, maybe shapes too?
 // TODO - add an undo button
+// TODO - consider adding icons to the buttons too
 
 @Composable
 fun DoodleApp() {
@@ -130,7 +135,6 @@ fun DoodleApp() {
 fun ColorPicker(onColorSelected: (Color) -> Unit) {
     val context = LocalContext.current.applicationContext;
     val colorMap = mapOf(Color.Red to "Red", Color.Yellow to "Yellow", Color.Green to "Green", Color.Blue to "Blue", Color.Cyan to "Cyan", Color.Black to "Black");
-
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         colorMap.forEach { (color, name) ->
             Box(Modifier.size(50.dp).background(color, CircleShape).padding(4.dp).clickable{
@@ -148,25 +152,57 @@ fun BrushSizeSelector(currentSize: Float, onSizeSelected: (Float) -> Unit, isEra
     var sliderPosition by remember { mutableFloatStateOf(5f) }
 
     Row(
-        modifier = Modifier.padding(30.dp),
+        modifier = Modifier
+            .padding(top = 30.dp, start = 10.dp, end = 10.dp)
+            .background(
+                color = Color.hsl(240f, 0.67f, 0.94f),
+                shape = RoundedCornerShape(20.dp)
+            ).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Slider(
-            modifier = Modifier.width(200.dp),
-            value = sliderPosition,
-            onValueChange = {
-                sliderPosition = it;
-                val newSize = it // ?: currentSize;
-                onSizeSelected(newSize);
-                keepMode(isEraser)
-            },
-            valueRange = 5f..50f
-        )
-        Text(
-            text = "${sliderPosition.toInt()}px",
-            fontSize = 20.sp,
-            modifier = Modifier.padding(16.dp)
-        )
+        Column(
+            modifier = Modifier
+                .padding(5.dp)
+                .fillMaxWidth()
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ){
+                Text(
+                    text = "Brush Size",
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Column(
+                    modifier = Modifier.background(
+                        color = Color.hsl(270f, 1f, 0.81f),
+                        shape = RoundedCornerShape(20.dp)
+                    )
+                ){
+                    Text(
+                        text = "${sliderPosition.toInt()}px",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+            Slider(
+                value = sliderPosition,
+                onValueChange = {
+                    sliderPosition = it
+                    onSizeSelected(it)
+                    keepMode(isEraser)
+                },
+                valueRange = 5f..50f,
+                colors = SliderDefaults.colors(
+                    thumbColor = Color.hsl(270f, 0.67f, 0.45f),
+                    activeTrackColor = Color.hsl(270f, 0.67f, 0.45f),
+                    inactiveTrackColor = Color.hsl(270f, 0.67f, 0.85f)
+                )
+            )
+        }
     }
 }
 
