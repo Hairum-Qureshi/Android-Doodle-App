@@ -70,7 +70,7 @@ The following tutorials, documentation, and icon resources were used during the 
 
 ### Tutorials and Documentation
 
-- [YouTube Drawing App Tutorial](INSERT_YOUTUBE_TUTORIAL_URL)
+- [YouTube Drawing App Tutorial](https://developer.android.com/develop/ui/compose/components/slider)
 - [Android Developers — Jetpack Compose Slider Documentation](https://developer.android.com/develop/ui/compose/components/slider)
 
 ### Icons
