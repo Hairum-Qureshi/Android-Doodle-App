@@ -47,10 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.doodleapp.ui.theme.DoodleAppTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.toArgb
@@ -71,7 +68,7 @@ class MainActivity : ComponentActivity() {
 }
 
 // TODO - reorganize buttons so they look neater and prevent users from drawing into their container and only within the canvas
-// TODO - add a paint bucket
+// TODO - add a paint bucket, maybe shapes too?
 
 @Composable
 fun DoodleApp() {
