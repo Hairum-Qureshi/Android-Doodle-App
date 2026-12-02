@@ -70,6 +70,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// TODO - reorganize buttons so they look neater and prevent users from drawing into their container and only within the canvas
+// TODO - add a paint bucket
+
 @Composable
 fun DoodleApp() {
     val context = LocalContext.current.applicationContext;
@@ -189,7 +192,7 @@ suspend fun saveDrawingToGallery(context: Context, lines: List<Line>) {
     val contentValues = ContentValues().apply{
         put(MediaStore.MediaColumns.DISPLAY_NAME, "drawing_${System.currentTimeMillis()}.png");
         put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
-        put(MediaStore.MediaColumns.RELATIVE_PATH, "/Pictures/DoodleApp")
+        put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/DoodleApp")
     }
     val resolver = context.contentResolver;
     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues);
