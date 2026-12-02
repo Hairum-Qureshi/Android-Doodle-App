@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -63,6 +64,7 @@ import com.example.doodleapp.icons.undo
 import com.example.doodleapp.icons.delete
 import com.example.doodleapp.icons.download
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import com.example.doodleapp.icons.brush
 import com.example.doodleapp.icons.VscodeCodiconsEraser
 import androidx.compose.ui.Alignment
@@ -78,87 +80,141 @@ class MainActivity : ComponentActivity() {
 }
 
 // TODO - prevent users from drawing into their container and only within the canvas
-// TODO - add undo button functionality
 
 @Composable
 fun DoodleApp() {
-    val context = LocalContext.current.applicationContext;
-    val coroutineScope = rememberCoroutineScope();
+    val context = LocalContext.current.applicationContext
+    val coroutineScope = rememberCoroutineScope()
     var currentColor by remember { mutableStateOf(Color.Black) }
     val lines = remember { mutableStateListOf<Line>() }
     var brushSize by remember { mutableFloatStateOf(5f) }
     var isEraser by remember { mutableStateOf(false) }
+
+    val selectedColor = Color.hsl(270f, 0.67f, 0.35f)
+    val unselectedColor = MaterialTheme.colorScheme.primary
+    val buttonContentColor = MaterialTheme.colorScheme.onPrimary
+
     Column(Modifier.fillMaxWidth()) {
-            BrushSizeSelector(brushSize, onSizeSelected = { selectedSize -> brushSize = selectedSize }, isEraser = isEraser, keepMode = { keepEraserMode ->
+        BrushSizeSelector(
+            brushSize,
+            onSizeSelected = { selectedSize -> brushSize = selectedSize },
+            isEraser = isEraser,
+            keepMode = { keepEraserMode ->
                 isEraser = keepEraserMode
-            })
-            Row(modifier = Modifier
-                .padding(10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp))
-                {
-                Button(modifier = Modifier.weight(1f), shape = RoundedCornerShape(15.dp),
-                    onClick = { isEraser = false }) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(
-                            imageVector = brush,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
+            }
+        )
+
+        Row(
+            modifier = Modifier
+                .padding(10.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (!isEraser) selectedColor else unselectedColor,
+                    contentColor = buttonContentColor
+                ),
+                onClick = { isEraser = false }
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = brush,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
                     Text("Brush")
-                    }
                 }
-                Button(modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(15.dp),
-                    onClick = { isEraser = true }) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(
-                            imageVector = VscodeCodiconsEraser,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
+            }
+
+            Button(
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isEraser) selectedColor else unselectedColor,
+                    contentColor = buttonContentColor
+                ),
+                onClick = { isEraser = true }
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = VscodeCodiconsEraser,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
                     Text("Eraser")
+                }
+            }
+
+            Button(
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = unselectedColor,
+                    contentColor = buttonContentColor
+                ),
+                onClick = {
+                    if (lines.isNotEmpty()) {
+                        lines.removeAt(lines.lastIndex)
                     }
                 }
-                    Button(modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(15.dp),
-                        onClick = {
-                        // Undo logic
-                    }) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Icon(
-                                imageVector = undo,
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Text(
-                                text = "Undo",
-                                modifier = Modifier.padding(start = 8.dp)
-                            )
-                        }
-                    }
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = undo,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        text = "Undo",
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
             }
-        Row(Modifier.fillMaxWidth().padding(5.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            ColorPicker {  selectedColor ->
-                currentColor = selectedColor
-                isEraser = false }
         }
-        Canvas(Modifier
-            .weight(1f)
-            .fillMaxWidth()
-            .background(Color.White).pointerInput(true) {
-            detectDragGestures { change, dragAmount ->
-                change.consume()
-                val line = Line(
-                    start = change.position - dragAmount,
-                    end = change.position,
-                    color = if (isEraser) Color.White else currentColor,
-                    strokeWidth = brushSize
-                )
-                lines.add(line)
+
+        Row(
+            Modifier.fillMaxWidth().padding(5.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ColorPicker { selectedColor ->
+                currentColor = selectedColor
+                isEraser = false
             }
-        }) {
+        }
+
+        Canvas(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(Color.White)
+                .pointerInput(true) {
+                    detectDragGestures { change, dragAmount ->
+                        change.consume()
+
+                        val line = Line(
+                            start = change.position - dragAmount,
+                            end = change.position,
+                            color = if (isEraser) Color.White else currentColor,
+                            strokeWidth = brushSize
+                        )
+
+                        lines.add(line)
+                    }
+                }
+        ) {
             lines.forEach { line ->
                 drawLine(
                     color = line.color,
@@ -169,6 +225,7 @@ fun DoodleApp() {
                 )
             }
         }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -178,29 +235,41 @@ fun DoodleApp() {
         ) {
             Button(
                 modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = unselectedColor,
+                    contentColor = buttonContentColor
+                ),
                 onClick = { lines.clear() }
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     Icon(
                         imageVector = delete,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp)
                     )
-                Text("Clear All")
+                    Text("Clear All")
                 }
             }
 
             Button(
                 modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = unselectedColor,
+                    contentColor = buttonContentColor
+                ),
                 onClick = {
                     coroutineScope.launch {
                         saveDrawingToGallery(context, lines)
                     }
                 }
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     Icon(
                         imageVector = download,
                         contentDescription = null,
@@ -210,9 +279,8 @@ fun DoodleApp() {
                 }
             }
         }
-        }
     }
-
+}
 @Composable
 fun ColorPicker(onColorSelected: (Color) -> Unit) {
     val context = LocalContext.current.applicationContext;
