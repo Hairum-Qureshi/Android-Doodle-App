@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
 
 // TODO - reorganize buttons so they look neater and prevent users from drawing into their container and only within the canvas
 // TODO - add a paint bucket, maybe shapes too?
+// TODO - add an undo button
 
 @Composable
 fun DoodleApp() {
@@ -79,26 +80,26 @@ fun DoodleApp() {
     var brushSize by remember { mutableFloatStateOf(5f) }
     var isEraser by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-             ColorPicker {  selectedColor ->
-                 currentColor = selectedColor
-                 isEraser = false }
-         }
-        BrushSizeSelector(brushSize, onSizeSelected = { selectedSize -> brushSize = selectedSize }, isEraser = isEraser, keepMode = { keepEraserMode ->
-            isEraser = keepEraserMode
-        })
-        Button(onClick = { isEraser = true }) {
-            Text("Eraser")
-        }
-        Button(onClick = { lines.clear() }) {
-            Text("Clear All")
-        }
-        Button(onClick = {
-            coroutineScope.launch{
-                saveDrawingToGallery(context, lines);
+            BrushSizeSelector(brushSize, onSizeSelected = { selectedSize -> brushSize = selectedSize }, isEraser = isEraser, keepMode = { keepEraserMode ->
+                isEraser = keepEraserMode
+            })
+            Button(onClick = { isEraser = true }) {
+                Text("Eraser")
             }
-        }){
-            Text("Save Drawing")
+            Button(onClick = { lines.clear() }) {
+                Text("Clear All")
+            }
+            Button(onClick = {
+                coroutineScope.launch{
+                    saveDrawingToGallery(context, lines);
+                }
+            }){
+                Text("Save Drawing")
+            }
+        Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            ColorPicker {  selectedColor ->
+                currentColor = selectedColor
+                isEraser = false }
         }
         Canvas(modifier = Modifier.fillMaxSize().background(Color.White).pointerInput(true) {
             detectDragGestures { change, dragAmount ->
@@ -130,9 +131,9 @@ fun ColorPicker(onColorSelected: (Color) -> Unit) {
     val context = LocalContext.current.applicationContext;
     val colorMap = mapOf(Color.Red to "Red", Color.Yellow to "Yellow", Color.Green to "Green", Color.Blue to "Blue", Color.Cyan to "Cyan", Color.Black to "Black");
 
-    Row() { 
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         colorMap.forEach { (color, name) ->
-            Box(Modifier.size(40.dp).background(color, CircleShape).padding(4.dp).clickable{
+            Box(Modifier.size(50.dp).background(color, CircleShape).padding(4.dp).clickable{
                 onColorSelected(color)
                 Toast.makeText(context, name, Toast.LENGTH_SHORT).show();
             }
