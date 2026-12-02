@@ -95,10 +95,10 @@ fun DoodleApp() {
                 isEraser = keepEraserMode
             })
             Row(modifier = Modifier
-                .padding(16.dp),
-                /* horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically */){
-                Button(onClick = { isEraser = false }) {
+                .padding(10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp))
+                {
+                Button(modifier = Modifier.weight(1f), shape = RoundedCornerShape(15.dp),
+                    onClick = { isEraser = false }) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(
@@ -109,7 +109,9 @@ fun DoodleApp() {
                     Text("Brush")
                     }
                 }
-                Button(onClick = { isEraser = true }) {
+                Button(modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(15.dp),
+                    onClick = { isEraser = true }) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(
@@ -120,8 +122,9 @@ fun DoodleApp() {
                     Text("Eraser")
                     }
                 }
-
-                    Button(onClick = {
+                    Button(modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(15.dp),
+                        onClick = {
                         // Undo logic
                     }) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally,
