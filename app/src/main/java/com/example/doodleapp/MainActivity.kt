@@ -1,33 +1,46 @@
 package com.example.doodleapp
+import android.Manifest
 import android.R.attr.bitmap
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.widget.Button
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,10 +52,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.doodleapp.ui.theme.DoodleAppTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
+import kotlinx.coroutines.launch
 import java.io.OutputStream
 
 class MainActivity : ComponentActivity() {
@@ -50,9 +65,76 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            DoodleApp();
         }
     }
 }
+
+@Composable
+fun DoodleApp() {
+    val context = LocalContext.current.applicationContext;
+    val coroutineScope = rememberCoroutineScope();
+    var currentColor by remember { mutableStateOf(Color.Black) }
+    val lines = remember { mutableStateListOf<Line>() }
+    var brushSize by remember { mutableFloatStateOf(5f) }
+    var isEraser by remember { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) {
+        granted ->
+        if (!granted) {
+           Toast.makeText(context, "Permission Required", Toast.LENGTH_SHORT).show();
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+           launcher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+             ColorPicker {  selectedColor ->
+                 currentColor = selectedColor
+                 isEraser = false }
+         }
+        BrushSizeSelector(brushSize, onSizeSelected = { selectedSize -> brushSize = selectedSize }, isEraser = isEraser, keepMode = { keepEraserMode ->
+            isEraser = keepEraserMode
+        })
+        Button(onClick = { isEraser = true }) {
+            Text("Eraser")
+        }
+        Button(onClick = { lines.clear() }) {
+            Text("Clear All")
+        }
+        Button(onClick = {
+            coroutineScope.launch{
+                saveDrawingToGallery(context, lines);
+            }
+        }){
+            Text("Save Drawing")
+        }
+        Canvas(modifier = Modifier.fillMaxSize().background(Color.White).pointerInput(true) {
+            detectDragGestures { change, dragAmount ->
+                change.consume()
+                val line = Line(
+                    start = change.position - dragAmount,
+                    end = change.position,
+                    color = if (isEraser) Color.White else currentColor,
+                    strokeWidth = brushSize
+                )
+                lines.add(line)
+            }
+        }) {
+            lines.forEach { line ->
+                drawLine(
+                    color = line.color,
+                    start = line.start,
+                    end = line.end,
+                    strokeWidth = line.strokeWidth,
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+        }
+    }
 
 @Composable
 fun ColorPicker(onColorSelected: (Color) -> Unit) {
