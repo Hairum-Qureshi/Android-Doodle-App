@@ -5,6 +5,13 @@ An Android drawing application developed using Kotlin and Jetpack Compose for th
 
 The application allows users to draw freely on a canvas, customize their brush, erase strokes, and save their drawings to their device.
 
+## Images
+
+<p align="center">
+  <img src="./README-Images/Doodle%20App%20Screen.png" alt="Doodle App Screen" width="300" />
+  <img src="./README-Images/Doodle%20App%20Screen%20With%20Doodle.png" alt="Doodle App Screen With Doodle" width="300" />
+</p>
+
 ## Features
 
 ### Core Features
