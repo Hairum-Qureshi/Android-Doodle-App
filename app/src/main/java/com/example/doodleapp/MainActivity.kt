@@ -78,17 +78,6 @@ fun DoodleApp() {
     val lines = remember { mutableStateListOf<Line>() }
     var brushSize by remember { mutableFloatStateOf(5f) }
     var isEraser by remember { mutableStateOf(false) }
-    val launcher = rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) {
-        granted ->
-        if (!granted) {
-           Toast.makeText(context, "Permission Required", Toast.LENGTH_SHORT).show();
-        }
-    }
-    LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-           launcher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE);
-        }
-    }
     Column(Modifier.fillMaxSize()) {
          Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
              ColorPicker {  selectedColor ->
