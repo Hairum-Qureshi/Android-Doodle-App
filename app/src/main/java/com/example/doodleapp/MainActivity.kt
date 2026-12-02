@@ -68,6 +68,7 @@ import androidx.compose.material3.MaterialTheme
 import com.example.doodleapp.icons.brush
 import com.example.doodleapp.icons.VscodeCodiconsEraser
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clipToBounds
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -200,6 +201,7 @@ fun DoodleApp() {
                 .weight(1f)
                 .fillMaxWidth()
                 .background(Color.White)
+                .clipToBounds()
                 .pointerInput(true) {
                     detectDragGestures { change, dragAmount ->
                         change.consume()
