@@ -77,10 +77,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// TODO - reorganize buttons so they look neater and prevent users from drawing into their container and only within the canvas
-// TODO - add a paint bucket, maybe shapes too?
-// TODO - add an undo button
-// TODO - consider adding icons to the buttons too
+// TODO - prevent users from drawing into their container and only within the canvas
+// TODO - add undo button functionality
 
 @Composable
 fun DoodleApp() {
